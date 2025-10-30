@@ -2,39 +2,81 @@
 
 from flask import Blueprint, jsonify, request, current_app
 from flask_paginate import Pagination
+from werkzeug.exceptions import BadRequest
+from sqlalchemy.exc import SQLAlchemyError
 from .models import Product, db
 from .schemas import validate_product, validate_stock
+from .db_utils import db_context
+import traceback
+
+api_bp = Blueprint("api", __name__, url_prefix="/api")
+
+@api_bp.before_request
+def validate_json():
+    """Validate JSON for POST/PUT requests."""
+    if request.method in ["POST", "PUT"]:
+        if not request.is_json:
+            return jsonify({"error": "Se requiere Content-Type: application/json"}), 400
+        try:
+            request.get_json()
+        except BadRequest:
+            return jsonify({"error": "JSON inválido"}), 400
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 @api_bp.route("/health")
 def health_check():
     """Verificar el estado de la API."""
-    return jsonify({"status": "ok"}), 200
+    try:
+        # Check database connection
+        with session_scope() as session:
+            session.execute("SELECT 1")
+        
+        return jsonify({
+            "status": "ok",
+            "database": "connected",
+            "version": "0.1.0"
+        }), 200
+    except Exception as e:
+        return jsonify({
+            "status": "error",
+            "database": "disconnected",
+            "error": str(e)
+        }), 500
 
 @api_bp.route("/productos", methods=["POST"])
 def create_product():
     """Crear un nuevo producto."""
-    data = request.get_json()
-    
-    errors = validate_product(data)
-    if errors:
-        return jsonify({"errors": errors}), 400
-    
-    product = Product(
-        nombre=data["nombre"],
-        precio=data["precio"],
-        stock=data["stock"]
-    )
-    
+    if not request.is_json:
+        return jsonify({"error": "Se requiere Content-Type: application/json"}), 400
+        
     try:
-        db.session.add(product)
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
+        data = request.get_json()
+        if data is None:
+            return jsonify({"error": "JSON inválido"}), 400
+            
+        errors = validate_product(data)
+        if errors:
+            return jsonify({"errors": errors}), 400
+        
+        product = Product(
+            nombre=data["nombre"],
+            precio=data["precio"],
+            stock=data["stock"]
+        )
+        
+        with session_scope() as session:
+            session.add(product)
+            session.flush()  # Get the ID without committing
+            response_data = product.to_dict()
+            
+        return jsonify(response_data), 201
+    except KeyError:
+        return jsonify({"error": "Datos incompletos"}), 400
+    except SQLAlchemyError:
         return jsonify({"error": "Error interno al crear el producto"}), 422
-    
-    return jsonify(product.to_dict()), 201
+    except Exception:
+        return jsonify({"error": "Error del servidor"}), 500
 
 @api_bp.route("/productos")
 def list_products():

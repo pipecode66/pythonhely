@@ -23,6 +23,9 @@ def db_session(app):
     """Fixture que provee una sesión de base de datos limpia."""
     with app.app_context():
         db.create_all()
-        yield db
-        db.session.remove()
-        db.drop_all()
+        try:
+            yield db
+        finally:
+            db.session.remove()
+            db.drop_all()
+            db.engine.dispose()

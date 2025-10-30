@@ -1,8 +1,8 @@
 [tool.poetry]
 name = "inventario"
 version = "0.1.0"
-description = "API REST de inventario con pipeline de testing profesional"
-authors = ["Your Name <your.email@example.com>"]
+description = "API REST de inventario - Proyecto Académico"
+authors = ["Felipe Pipecode <pipecode66@github.com>"]
 
 [tool.poetry.dependencies]
 python = ">=3.9"

@@ -24,7 +24,7 @@ def test_create_valid_product(client, db_session):
     assert response.json["stock"] == data["stock"]
     assert "id" in response.json
     
-    product = Product.query.get(response.json["id"])
+    product = db.session.get(Product, response.json["id"])
     assert product is not None
 
 def test_create_product_empty_name(client, db_session):

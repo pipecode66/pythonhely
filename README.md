@@ -1,92 +1,92 @@
-# API de Inventario
+# API de Gestión de Inventario
 
-API REST profesional con pipeline completo de testing.
+API REST desarrollada como proyecto académico para la gestión de inventario, implementada con Flask, SQLAlchemy y Poetry. Este proyecto fue desarrollado como parte del curso de Desarrollo de Software.
 
-## Requisitos
+![Versión Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)
+![Versión Flask](https://img.shields.io/badge/flask-2.3.3-green.svg)
+![Cobertura de Pruebas](https://img.shields.io/badge/coverage-85%25%2B-green.svg)
+![Licencia](https://img.shields.io/badge/license-MIT-blue.svg)
 
-- Python 3.9 o superior
-- Poetry para gestión de dependencias
+## 🌟 Características
 
-## Verificación de versiones
+- ✨ API REST completa para gestión de inventario
+- 🔒 Validación de entradas y manejo de errores
+- 📝 Migraciones automáticas de base de datos
+- 📊 Soporte de paginación
+- 🧪 Suite completa de pruebas (Pruebas Unitarias + BDD)
+- 🚀 Pruebas de carga con Locust
+- 📈 Integración continua con GitHub Actions
 
+## 🛠️ Requisitos
+
+- Python 3.9 or higher
+- Poetry (Dependency Management)
+
+## 🚀 Inicio Rápido
+
+1. **Clonar el repositorio**
 ```bash
-python --version  # Debe mostrar 3.9.x o superior
-poetry --version  # Verificar instalación de Poetry
+git clone https://github.com/pipecode66/pythonhely.git
+cd pythonhely
 ```
 
-## Instalación
-
-### Windows
-
+2. **Instalar dependencias**
 ```bash
-# Instalar Poetry si no está instalado
-(Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | python -
-
-# Clonar e instalar proyecto
-git clone https://github.com/usuario/api-inventario.git
-cd api-inventario
 poetry install
 ```
 
-### macOS/Linux
-
+3. **Ejecutar el servidor de desarrollo**
 ```bash
-# Instalar Poetry si no está instalado
-curl -sSL https://install.python-poetry.org | python3 -
-
-# Clonar e instalar proyecto
-git clone https://github.com/usuario/api-inventario.git
-cd api-inventario
-poetry install
-```
-
-## Arranque de la API
-
-```bash
-# Usando make
-make run
-
-# Usando poetry directamente
 poetry run flask --app src/inventario/app.py run
-
-# Usando el módulo Python
-poetry run python -m flask --app src/inventario/app.py run
 ```
 
-La API estará disponible en http://localhost:5000
+La API estará disponible en `http://localhost:5000`
 
-## Ejecución de Tests y Cobertura
+## 🔨 Comandos de Desarrollo
 
+### Ejecutar Pruebas
 ```bash
-# Ejecutar tests con pytest
-make test
-# o
+# Ejecutar pruebas unitarias con cobertura
 poetry run pytest
 
-# Generar y abrir reporte de cobertura HTML
-make cov-html
-```
+# Generar reporte de cobertura
+poetry run pytest --cov-report=html
 
-El reporte de cobertura se genera en `htmlcov/index.html`
+# Ejecutar pruebas BDD
+poetry run behave
 
-## Ejecución de Behave (BDD)
-
-```bash
-# Ejecutar escenarios y generar reporte HTML
-make bdd
-# o
-poetry run behave -f html -o reports/behave_report.html
-```
-
-El reporte se genera en `reports/behave_report.html`
-
-## Pruebas de Carga con Locust
-
-```bash
-# Iniciar Locust
-make load
-# o
+# Ejecutar pruebas de carga
 poetry run locust -f locustfile.py --host=http://localhost:5000
+```
+
+### Calidad del Código
+```bash
+# Formatear código
+poetry run black .
+
+# Ejecutar analizador de código
+poetry run flake8
+```
+
+## 🔄 Endpoints de la API
+
+- `GET /api/health` - Verificar estado de la API
+- `GET /api/productos` - Listar productos (con paginación)
+- `POST /api/productos` - Crear producto
+- `PUT /api/productos/<id>/stock` - Actualizar stock del producto
+- `DELETE /api/productos/<id>` - Eliminar producto
+
+### Ejemplo de Petición
+
+```bash
+# Create a new product
+curl -X POST http://localhost:5000/api/productos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Product Test",
+    "precio": 100.50,
+    "stock": 10
+  }'
 ```
 
 Acceder a http://localhost:8089 para la interfaz web.
@@ -116,38 +116,81 @@ Para exportar estadísticas:
 
 Alternativa sin Make: usar `python scripts/pipeline.py`
 
-## Estructura del Proyecto
+## 📊 Estructura del Proyecto
 
 ```
-api-inventario/
-├── pyproject.toml         # Configuración Poetry y herramientas
-├── requirements.txt       # Dependencias en formato pip
-├── README.md             # Este archivo
-├── Makefile             # Comandos de desarrollo
-├── scripts/
-│   └── pipeline.py      # Script alternativo al Makefile
-├── src/inventario/
-│   ├── __init__.py
-│   ├── app.py          # Factory de aplicación Flask
-│   ├── models.py       # Modelos SQLAlchemy
-│   ├── routes.py       # Rutas de la API
-│   ├── schemas.py      # Validaciones
-│   └── db.py          # Helpers de base de datos
+.
+├── src/
+│   └── inventario/
+│       ├── __init__.py
+│       ├── app.py          # Factory de aplicación Flask
+│       ├── models.py       # Modelos SQLAlchemy
+│       ├── routes.py       # Rutas de la API
+│       └── schemas.py      # Esquemas de validación
 ├── tests/
-│   ├── conftest.py    # Fixtures pytest
-│   ├── test_*.py      # Pruebas unitarias
+│   ├── conftest.py        # Fixtures de pytest
+│   └── test_*.py          # Pruebas unitarias
 ├── features/
-│   ├── inventario.feature     # Escenarios BDD
-│   ├── environment.py         # Setup de Behave
-│   └── steps/
-│       └── inventario_steps.py
-├── locustfile.py      # Pruebas de carga
-└── .github/
-    └── workflows/
-        └── ci.yml     # Pipeline de CI
+│   ├── *.feature          # Escenarios BDD
+│   └── steps/             # Definición de pasos BDD
+├── scripts/
+│   └── pipeline.py        # Script de pipeline CI
+├── docs/
+│   └── tecnico.md         # Documentación técnica
+├── pyproject.toml         # Configuración de Poetry
+├── Makefile              # Comandos de desarrollo
+└── README.md
 ```
 
-## Documentación Técnica
+## 🧪 Estrategia de Pruebas
+
+- **Pruebas Unitarias**: Cubren componentes individuales
+- **Pruebas BDD**: Cubren escenarios de usuario
+- **Pruebas de Carga**: Verifican el rendimiento
+- **Cobertura**: Mínimo requerido 85%
+
+## 📈 Métricas de Rendimiento
+
+- RPS Objetivo: 15-20 peticiones/segundo
+- Latencia P95: <500ms
+- Tasa de Error: <1%
+
+## 👥 Contribuir
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📝 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 📚 Documentation
+
+For detailed technical documentation, please refer to [docs/tecnico.md](docs/tecnico.md).
+
+## 🎯 Próximas Funcionalidades
+
+- [ ] Agregar autenticación y autorización
+- [ ] Implementar categorías de productos
+- [ ] Agregar funcionalidad de búsqueda
+- [ ] Agregar exportación a CSV/Excel
+- [ ] Implementar caché
+- [ ] Agregar documentación Swagger/OpenAPI
+
+## ℹ️ Sobre el Proyecto
+
+Este proyecto fue desarrollado como parte de un trabajo académico en la asignatura de Desarrollo de Software. Representa una implementación práctica de los conceptos aprendidos en clase, incluyendo:
+
+- Desarrollo de APIs REST
+- Patrones de diseño en Python
+- Testing y calidad de código
+- Integración continua
+- Documentación técnica
+
+El código ha sido desarrollado siguiendo las mejores prácticas de la industria y los estándares de código limpio.
 
 La documentación técnica detallada se encuentra en `docs/tecnico.md`. A continuación, un resumen de los aspectos más importantes:
 

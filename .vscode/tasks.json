@@ -1,0 +1,25 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Tests",
+			"type": "shell",
+			"command": "poetry run pytest --cov=src/inventario --cov-report=term-missing --cov-report=html --cov-fail-under=85",
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Run Behave Tests",
+			"type": "shell",
+			"command": "poetry run behave -f html -o reports/behave_report.html",
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Run Flask App",
+			"type": "shell",
+			"command": "${command:python.interpreterPath} -m flask --app src/inventario/app.py run",
+			"group": "none"
+		}
+	]
+}
